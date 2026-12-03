@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONEV KBC - Kesiapan Madrasah</title>
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--tx:#1d2b27;--mut:#62736d;--ln:#dbe3e0;--pri:#0f6b52;--pri2:#e3f2ec;--wr:#b45309;--er:#b42318;--ok:#0f6b52}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1a2320;--tx:#e6efeb;--mut:#9bb0a8;--ln:#2c3a35;--pri:#3fbf95;--pri2:#173229;--wr:#f0a54a;--er:#f08a80;--ok:#3fbf95}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1;min-width:180px}
+header small{opacity:.85;display:block;font-weight:400;font-size:12px}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0}
+main{max-width:920px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--pri)}
+button.dng{background:transparent;color:var(--er);border-color:var(--er)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}.grow{flex:1 1 180px!important}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card);color:var(--tx);border-color:var(--ln)}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--pri2)}
+.msg.er{background:rgba(180,35,24,.12);color:var(--er)}
+.msg.wr{background:rgba(180,83,9,.12);color:var(--wr)}
+.opt{display:block;border:1px solid var(--ln);border-radius:8px;padding:9px 10px;margin:5px 0;font-weight:400;cursor:pointer}
+.opt:has(input:checked){border-color:var(--pri);background:var(--pri2)}
+.opt input{width:auto;margin-right:8px}
+.butir{border-top:1px solid var(--ln);padding:10px 0}
+.butir b{font-weight:600}
+.bar{height:8px;background:var(--ln);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .2s}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{background:var(--pri2)}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--pri2);color:var(--pri)}
+.pill.b{background:rgba(180,35,24,.14);color:var(--er)}.pill.c{background:rgba(180,83,9,.14);color:var(--wr)}
+.big{font-size:34px;font-weight:700;color:var(--pri)}
+.mut{color:var(--mut);font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.kpi div{border:1px solid var(--ln);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:22px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>MONEV KBC<small>Kesiapan Implementasi Kurikulum Berbasis Cinta di Madrasah</small></h1>
+  <span id="who" class="mut" style="color:#fff"></span>
+  <button id="btnOut" class="hide">Keluar</button>
+</header>
+<main id="app"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var CFG = {
+  url: "https://jjpfynctfonnrwaduvds.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqcGZ5bmN0Zm9ubnJ3YWR1dmRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNTI5ODIsImV4cCI6MjEwMjYyODk4Mn0.vDMzgrtiqZ5AFaIb-j20hs8XUMB7MvA9jGROHBzAmEM"
+};
+var DATA = {"SKOR_UMUM":["0 - Belum ada","1 - Baru direncanakan / ada sebagian, belum berjalan","2 - Sudah berjalan, belum menyeluruh atau belum konsisten","3 - Sudah berjalan menyeluruh dan ada buktinya"],"SKOR_B1":["0 - Tidak ada guru yang mengikuti","1 - Kurang dari 50% guru","2 - 50% sampai 79% guru","3 - 80% guru atau lebih"],"ASPEK":[{"kode":"A","nama":"A. Kelembagaan Madrasah","petunjuk":"Sumber: kepala madrasah, tim penggerak KBC, dokumen madrasah, dan pengamatan lingkungan.","butir":[["A1","Kepala madrasah dan wakil memahami KBC dan sudah menyosialisasikannya kepada guru, murid, dan orang tua (verifikasi: wawancara, notulen, daftar hadir)"],["A2","Visi, misi, dan tujuan madrasah memuat penguatan nilai-nilai cinta sesuai KBC (verifikasi: dokumen)"],["A3","Tim penggerak KBC ditetapkan dengan SK kepala madrasah dan memiliki program kerja yang berjalan (verifikasi: dokumen, wawancara)"],["A4","Pembiasaan dan budaya madrasah (rutinitas harian, lingkungan yang aman, damai, inklusif) mencerminkan nilai cinta (verifikasi: observasi)"],["A5","Komite dan orang tua dilibatkan, dan RKAM memuat dukungan anggaran atau sarana untuk KBC (verifikasi: dokumen, wawancara)"]]},{"kode":"B","nama":"B. Guru","petunjuk":"Sumber: wawancara minimal 3 guru, perangkat pembelajaran, dan pengamatan kelas.","butir":[["B1","Guru yang sudah mengikuti sosialisasi, bimtek, atau pelatihan KBC (verifikasi: sertifikat, daftar hadir)",["0 - Tidak ada guru yang mengikuti","1 - Kurang dari 50% guru","2 - 50% sampai 79% guru","3 - 80% guru atau lebih"]],["B2","Guru yang diwawancarai dapat menjelaskan konsep KBC dan nilai-nilai dasarnya dengan contoh dari kelasnya (verifikasi: wawancara)"],["B3","Perencanaan pembelajaran (ATP, Modul Ajar/RPPMBC) mengintegrasikan nilai cinta; periksa minimal 3 perangkat (verifikasi: dokumen)"],["B4","Praktik di kelas menampilkan integrasi nilai cinta (kegiatan, interaksi, penilaian); amati minimal 2 guru (verifikasi: observasi)"],["B5","Guru berbagi praktik dan belajar bersama tentang KBC secara berkala (KKG/KKM, PKB, refleksi) (verifikasi: wawancara, dokumen)"]]},{"kode":"C","nama":"C. Dukungan Kankemenag dan Kanwil","petunjuk":"Dinilai dari sisi madrasah: wawancara kepala madrasah dan pengawas, serta dokumen yang diterima madrasah.","butir":[["C1","Pedoman atau juknis KBC dari Kanwil/Kankemenag sudah diterima dan dipahami kepala madrasah (verifikasi: dokumen, wawancara)"],["C2","Kepala madrasah dan guru pernah mengikuti sosialisasi atau bimtek KBC yang diselenggarakan Kankemenag/Kanwil (verifikasi: dokumen, wawancara)"],["C3","Pengawas madrasah mendampingi atau mensupervisi penerapan KBC, dan ada tindak lanjutnya (verifikasi: wawancara, laporan kepengawasan)"],["C4","Madrasah mendapat fasilitasi untuk KBC (anggaran, narasumber, sarana, atau platform digital) (verifikasi: wawancara, dokumen)"],["C5","Tersedia saluran konsultasi dengan Kankemenag/Kanwil, dan kendala madrasah ditanggapi tepat waktu (verifikasi: wawancara)"]]},{"kode":"D","nama":"D. Dokumen Kurikulum Operasional Madrasah (KOM)","petunjuk":"Periksa isi dokumen KOM dan perangkat pembelajaran yang diperlihatkan, bukan hanya keberadaan berkasnya.","butir":[["D1","KOM tahun pelajaran berjalan tersedia, ditetapkan dengan SK kepala madrasah, dan disahkan sesuai ketentuan (verifikasi: dokumen)"],["D2","Landasan dan analisis konteks (karakteristik murid, lingkungan, sumber daya) memuat KBC dan regulasi yang berlaku (antara lain KMA 1503/2025 dan KMA 512/2026) (verifikasi: dokumen)"],["D3","Struktur kurikulum dan alokasi waktu (mapel PAI dan Bahasa Arab, mapel umum, muatan lokal) sesuai ketentuan (verifikasi: dokumen)"],["D4","Nilai cinta terintegrasi dalam KOM: pembelajaran, pembiasaan, ekstrakurikuler, dan budaya madrasah (verifikasi: dokumen)"],["D5","Perangkat pembelajaran (CP-TP-ATP, Prota, Promes, Modul Ajar) tersedia dan selaras dengan KOM serta CP terbaru, disertai rencana penilaian dan evaluasi KOM (verifikasi: dokumen)"]]}],"KAB":["Aceh Barat","Aceh Barat Daya","Aceh Besar","Aceh Jaya","Aceh Selatan","Aceh Singkil","Aceh Tamiang","Aceh Tengah","Aceh Tenggara","Aceh Timur","Aceh Utara","Bener Meriah","Bireuen","Gayo Lues","Nagan Raya","Pidie","Pidie Jaya","Simeulue","Kota Banda Aceh","Kota Langsa","Kota Lhokseumawe","Kota Sabang","Kota Subulussalam"]};
+var ASPEK = DATA.ASPEK, KAB = DATA.KAB, SKOR_UMUM = DATA.SKOR_UMUM;
+
+var sb = null, user = null, tim = null;
+var S = { tab: 'isi', step: 0, f: null, hasil: null, rows: [], timList: [], filterKab: '', detail: null };
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(id){return document.getElementById(id)}
+function kategoriDari(p){return p>=85?'Sangat siap':p>=70?'Siap':p>=55?'Cukup siap':'Belum siap'}
+function pillCls(k){return k==='Belum siap'?'b':k==='Cukup siap'?'c':''}
+function fmtTgl(s){if(!s)return '';var d=new Date(s);return isNaN(d)?s:d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+
+/* ---------- Perhitungan ---------- */
+function hitung(skor){
+  var per = {}, rendah = null, tot = 0;
+  ASPEK.forEach(function(a){
+    var s = 0;
+    a.butir.forEach(function(b){ s += Number(skor[b[0]]); });
+    per[a.kode] = s; tot += s;
+    if (rendah === null || s < per[rendah]) rendah = a.kode;
+  });
+  var persen = Math.round(tot / 60 * 100);
+  var ar = ASPEK.filter(function(a){return a.kode===rendah})[0];
+  return { A:per.A, B:per.B, C:per.C, D:per.D, total:tot, persen:persen, kategori:kategoriDari(persen), rendah:ar.nama };
+}
+
+/* ---------- Draft ---------- */
+function baru(){
+  return { nama_madrasah:'', nsm:'', kab_kota:'', jenjang:'', kepala:'', jumlah_guru:'', tgl_monev:new Date().toISOString().slice(0,10),
+    tim_monev:(tim&&tim.nama)||'', skor:{}, catatan:{A:'',B:'',C:'',D:''}, praktik_baik:'', kendala:'', rek_madrasah:'', rek_kankemenag:'' };
+}
+function simpanDraft(){try{localStorage.setItem('monevkbc_draft_'+(user?user.id:''),JSON.stringify({f:S.f,step:S.step}))}catch(e){}}
+function muatDraft(){try{var d=JSON.parse(localStorage.getItem('monevkbc_draft_'+user.id)||'null');if(d&&d.f){S.f=d.f;S.step=d.step||0;return true}}catch(e){}return false}
+function hapusDraft(){try{localStorage.removeItem('monevkbc_draft_'+user.id)}catch(e){}}
+
+/* ---------- Render ---------- */
+function msg(t,c){return '<div class="msg '+(c||'')+'">'+esc(t)+'</div>'}
+function render(){
+  var app = $('app');
+  $('btnOut').classList.toggle('hide', !user);
+  $('who').textContent = tim ? tim.nama + (tim.peran==='admin'?' (admin)':'') : '';
+  if (!sb) { app.innerHTML = msg('Pustaka Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang.','er'); return; }
+  if (!user) return renderLogin();
+  if (!tim) {
+    app.innerHTML = '<div class="card"><h2>Akun belum terdaftar</h2><p>Email <b>'+esc(user.email)+'</b> belum didaftarkan sebagai anggota Tim Monev, atau sudah dinonaktifkan. Hubungi admin Bidang Pendidikan Madrasah.</p></div>';
+    return;
+  }
+  var isAdmin = tim.peran === 'admin';
+  var tabs = [['isi','Isi Monev'],['riwayat','Riwayat Saya']];
+  if (isAdmin) tabs.push(['rekap','Rekap & Data'],['tim','Anggota Tim']);
+  var h = '<div class="tabs">' + tabs.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('') + '</div><div id="isi"></div>';
+  app.innerHTML = h;
+  app.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;S.detail=null;render()}});
+  if (S.tab==='isi') renderForm();
+  else if (S.tab==='riwayat') renderRiwayat();
+  else if (S.tab==='rekap') renderRekap();
+  else if (S.tab==='tim') renderTim();
+}
+
+function renderLogin(){
+  $('app').innerHTML = '<div class="card" style="max-width:420px;margin:30px auto"><h2>Masuk Tim Monev</h2>' +
+   '<p class="mut">Khusus anggota Tim Monev Bidang Pendidikan Madrasah. Email harus sudah didaftarkan admin.</p>' +
+   '<label for="em">Email</label><input id="em" type="email" autocomplete="username">' +
+   '<label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password">' +
+   '<div id="lmsg"></div><div class="row" style="margin-top:12px"><button id="bMasuk" class="grow">Masuk</button><button id="bDaftar" class="sec grow">Buat akun</button></div>' +
+   '<p class="mut" style="margin-top:12px">Belum punya akun? Pastikan emailnya sudah didaftarkan admin, lalu klik Buat akun (kata sandi minimal 8 karakter) dan konfirmasi lewat email bila diminta.</p></div>';
+  $('bMasuk').onclick = async function(){
+    var r = await sb.auth.signInWithPassword({email:$('em').value.trim().toLowerCase(),password:$('pw').value});
+    if (r.error) $('lmsg').innerHTML = msg('Gagal masuk: '+r.error.message,'er');
+  };
+  $('bDaftar').onclick = async function(){
+    var pw = $('pw').value;
+    if (pw.length < 8) { $('lmsg').innerHTML = msg('Kata sandi minimal 8 karakter.','er'); return; }
+    var r = await sb.auth.signUp({email:$('em').value.trim().toLowerCase(),password:pw});
+    if (r.error) $('lmsg').innerHTML = msg('Gagal membuat akun: '+r.error.message,'er');
+    else if (!r.data.session) $('lmsg').innerHTML = msg('Akun dibuat. Cek email untuk konfirmasi, lalu masuk.');
+  };
+}
+
+/* ---------- Formulir ---------- */
+var LANGKAH = ['Identitas'].concat(ASPEK.map(function(a){return a.nama})).concat(['Temuan','Kirim']);
+
+function renderForm(){
+  var el = $('isi');
+  if (S.hasil) return renderHasil(el);
+  if (!S.f) { if (!muatDraft()) S.f = baru(); }
+  var f = S.f, n = LANGKAH.length;
+  var h = '<div class="card"><div class="mut">Langkah '+(S.step+1)+' dari '+n+': '+esc(LANGKAH[S.step])+'</div><div class="bar"><i style="width:'+Math.round((S.step+1)/n*100)+'%"></i></div>';
+  if (S.step===0) {
+    h += '<label for="f_nama_madrasah">Nama madrasah</label><input id="f_nama_madrasah" value="'+esc(f.nama_madrasah)+'">' +
+      '<label for="f_nsm">NSM / NPSN</label><input id="f_nsm" value="'+esc(f.nsm)+'">' +
+      '<label for="f_kab_kota">Kabupaten/Kota</label><select id="f_kab_kota"><option value="">Pilih...</option>'+KAB.map(function(k){return '<option'+(f.kab_kota===k?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select>' +
+      '<label for="f_jenjang">Jenjang</label><select id="f_jenjang"><option value="">Pilih...</option>'+['MI','MTs','MA'].map(function(k){return '<option'+(f.jenjang===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select>' +
+      '<label for="f_kepala">Nama kepala madrasah</label><input id="f_kepala" value="'+esc(f.kepala)+'">' +
+      '<label for="f_jumlah_guru">Jumlah guru</label><input id="f_jumlah_guru" type="number" min="0" value="'+esc(f.jumlah_guru)+'">' +
+      '<label for="f_tgl_monev">Tanggal monev</label><input id="f_tgl_monev" type="date" value="'+esc(f.tgl_monev)+'">' +
+      '<label for="f_tim_monev">Nama anggota Tim Monev</label><input id="f_tim_monev" value="'+esc(f.tim_monev)+'">';
+  } else if (S.step<=4) {
+    var a = ASPEK[S.step-1];
+    h += '<p class="mut">'+esc(a.petunjuk)+'</p>';
+    a.butir.forEach(function(b){
+      var opts = b[2] || SKOR_UMUM;
+      h += '<div class="butir"><b>'+esc(b[0])+'.</b> '+esc(b[1])+opts.map(function(o,i){
+        return '<label class="opt"><input type="radio" name="s_'+b[0]+'" value="'+i+'"'+(String(f.skor[b[0]])===String(i)?' checked':'')+'>'+esc(o)+'</label>';
+      }).join('')+'</div>';
+    });
+    h += '<label for="c_'+a.kode+'">Catatan / bukti aspek '+a.kode+'</label><textarea id="c_'+a.kode+'" placeholder="Contoh: nomor SK, nama dokumen, kutipan wawancara">'+esc(f.catatan[a.kode])+'</textarea>';
+  } else if (S.step===5) {
+    h += [['praktik_baik','Praktik baik yang ditemukan'],['kendala','Kendala utama madrasah'],['rek_madrasah','Rekomendasi untuk madrasah'],['rek_kankemenag','Rekomendasi untuk Kankemenag/Kanwil']].map(function(x){
+      return '<label for="f_'+x[0]+'">'+x[1]+'</label><textarea id="f_'+x[0]+'">'+esc(f[x[0]])+'</textarea>';}).join('');
+  } else {
+    var kurang = kosong();
+    if (kurang.length) h += msg('Belum lengkap: '+kurang.join('; '),'wr');
+    else { var r = hitung(f.skor); h += '<div class="kpi"><div><span class="mut">Total skor</span><b>'+r.total+' / 60</b></div><div><span class="mut">Persentase</span><b>'+r.persen+'%</b></div><div><span class="mut">Kategori</span><b>'+esc(r.kategori)+'</b></div></div><p class="mut">Periksa kembali, lalu kirim. Data yang sudah terkirim hanya bisa dikoreksi oleh admin.</p>'; }
+    h += '<div id="kmsg"></div>';
+  }
+  h += '<div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button id="bPrev" class="sec"'+(S.step===0?' disabled':'')+'>Kembali</button><button id="bReset" class="dng">Kosongkan</button></div>';
+  h += S.step<n-1 ? '<button id="bNext">Lanjut</button>' : '<button id="bKirim"'+(kosong().length?' disabled':'')+'>Kirim</button>';
+  h += '</div></div>';
+  el.innerHTML = h;
+  el.querySelectorAll('input:not([type=radio]),select,textarea').forEach(function(x){x.oninput=ambil});
+  el.querySelectorAll('input[type=radio]').forEach(function(x){x.onchange=ambil});
+  $('bPrev').onclick = function(){ambil();S.step--;simpanDraft();renderForm();scrollTo(0,0)};
+  $('bReset').onclick = function(){if(confirm('Kosongkan seluruh isian?')){S.f=baru();S.step=0;hapusDraft();renderForm()}};
+  if ($('bNext')) $('bNext').onclick = function(){ambil();S.step++;simpanDraft();renderForm();scrollTo(0,0)};
+  if ($('bKirim')) $('bKirim').onclick = kirim;
+}
+
+function ambil(){
+  var f = S.f;
+  ['nama_madrasah','nsm','kab_kota','jenjang','kepala','jumlah_guru','tgl_monev','tim_monev','praktik_baik','kendala','rek_madrasah','rek_kankemenag'].forEach(function(k){
+    var e = $('f_'+k); if (e) f[k] = e.value;
+  });
+  ASPEK.forEach(function(a){
+    var e = $('c_'+a.kode); if (e) f.catatan[a.kode] = e.value;
+    a.butir.forEach(function(b){
+      var r = document.querySelector('input[name="s_'+b[0]+'"]:checked');
+      if (r) f.skor[b[0]] = Number(r.value);
+    });
+  });
+  simpanDraft();
+}
+function kosong(){
+  var f = S.f, k = [];
+  if (!f.nama_madrasah.trim()) k.push('nama madrasah');
+  if (!f.nsm.trim()) k.push('NSM/NPSN');
+  if (!f.kab_kota) k.push('kabupaten/kota');
+  if (!f.jenjang) k.push('jenjang');
+  if (!f.kepala.trim()) k.push('kepala madrasah');
+  if (!f.tgl_monev) k.push('tanggal');
+  if (!f.tim_monev.trim()) k.push('nama tim monev');
+  var hilang = [];
+  ASPEK.forEach(function(a){a.butir.forEach(function(b){ if (f.skor[b[0]]===undefined) hilang.push(b[0]) })});
+  if (hilang.length) k.push('skor butir '+hilang.join(', '));
+  return k;
+}
+
+async function kirim(){
+  ambil();
+  if (kosong().length) return;
+  var f = S.f, r = hitung(f.skor);
+  $('bKirim').disabled = true;
+  var row = { nama_madrasah:f.nama_madrasah.trim(), nsm:f.nsm.trim(), kab_kota:f.kab_kota, jenjang:f.jenjang, kepala:f.kepala.trim(),
+    jumlah_guru:f.jumlah_guru===''?null:Number(f.jumlah_guru), tgl_monev:f.tgl_monev, tim_monev:f.tim_monev.trim(),
+    skor:f.skor, catatan:f.catatan, praktik_baik:f.praktik_baik, kendala:f.kendala, rek_madrasah:f.rek_madrasah, rek_kankemenag:f.rek_kankemenag,
+    skor_a:r.A, skor_b:r.B, skor_c:r.C, skor_d:r.D, total:r.total, persen:r.persen, kategori:r.kategori, aspek_terendah:r.rendah };
+  var res = await sb.from('monev_kbc').insert(row);
+  if (res.error) { $('kmsg').innerHTML = msg('Gagal mengirim: '+res.error.message+'. Isian tetap tersimpan di perangkat ini.','er'); $('bKirim').disabled=false; return; }
+  hapusDraft(); S.hasil = {r:r, nama:f.nama_madrasah}; S.f = null; S.step = 0; renderForm();
+}
+
+function renderHasil(el){
+  var r = S.hasil.r;
+  el.innerHTML = '<div class="card"><h2>Data tersimpan</h2><p>'+esc(S.hasil.nama)+'</p><div class="kpi"><div><span class="mut">Total skor</span><b>'+r.total+' / 60</b></div><div><span class="mut">Persentase</span><b>'+r.persen+'%</b></div><div><span class="mut">Kategori</span><b>'+esc(r.kategori)+'</b></div></div>' +
+   '<table><tr><th>Aspek</th><th>Skor (maks 15)</th></tr>'+ASPEK.map(function(a){return '<tr><td>'+esc(a.nama)+'</td><td>'+r[a.kode]+'</td></tr>'}).join('')+'</table>' +
+   '<p>Aspek terendah: <b>'+esc(r.rendah)+'</b></p><button id="bBaru">Monev madrasah lain</button></div>';
+  $('bBaru').onclick = function(){S.hasil=null;S.f=baru();S.step=0;renderForm()};
+}
+
+/* ---------- Riwayat ---------- */
+async function renderRiwayat(){
+  var el = $('isi'); el.innerHTML = '<div class="card">Memuat...</div>';
+  var q = sb.from('monev_kbc').select('id,dibuat,nama_madrasah,kab_kota,jenjang,total,persen,kategori').eq('pengisi_id',user.id).order('dibuat',{ascending:false});
+  var r = await q;
+  if (r.error) { el.innerHTML = msg('Gagal memuat: '+r.error.message,'er'); return; }
+  el.innerHTML = '<div class="card"><h2>Riwayat monev saya ('+r.data.length+')</h2>'+tabel(r.data)+'</div>';
+}
+function tabel(rows){
+  if (!rows.length) return '<p class="mut">Belum ada data.</p>';
+  return '<div class="tw"><table><tr><th>Waktu</th><th>Madrasah</th><th>Kab/Kota</th><th>Skor</th><th>Kategori</th></tr>'+rows.map(function(x){
+    return '<tr><td>'+esc(fmtTgl(x.dibuat))+'</td><td>'+esc(x.nama_madrasah)+' <span class="mut">'+esc(x.jenjang)+'</span></td><td>'+esc(x.kab_kota)+'</td><td>'+x.total+'/60 ('+x.persen+'%)</td><td><span class="pill '+pillCls(x.kategori)+'">'+esc(x.kategori)+'</span></td></tr>'}).join('')+'</table></div>';
+}
+
+/* ---------- Rekap admin ---------- */
+async function renderRekap(){
+  var el = $('isi'); el.innerHTML = '<div class="card">Memuat...</div>';
+  var r = await sb.from('monev_kbc').select('*').order('dibuat',{ascending:false});
+  if (r.error) { el.innerHTML = msg('Gagal memuat: '+r.error.message,'er'); return; }
+  S.rows = r.data; tampilRekap();
+}
+function tampilRekap(){
+  var el = $('isi'), rows = S.rows;
+  if (S.detail) return tampilDetail(el);
+  var ada = {}; rows.forEach(function(x){ada[x.kab_kota]=1});
+  var fr = S.filterKab ? rows.filter(function(x){return x.kab_kota===S.filterKab}) : rows;
+  var kat = {'Sangat siap':0,'Siap':0,'Cukup siap':0,'Belum siap':0};
+  fr.forEach(function(x){kat[x.kategori]=(kat[x.kategori]||0)+1});
+  var rata = fr.length ? Math.round(fr.reduce(function(a,x){return a+Number(x.persen)},0)/fr.length) : 0;
+  var perKab = {};
+  rows.forEach(function(x){var k=perKab[x.kab_kota]||(perKab[x.kab_kota]={n:0,A:0,B:0,C:0,D:0,P:0});k.n++;k.A+=x.skor_a;k.B+=x.skor_b;k.C+=x.skor_c;k.D+=x.skor_d;k.P+=Number(x.persen)});
+  var kabRows = Object.keys(perKab).map(function(k){var v=perKab[k];return {kab:k,n:v.n,A:v.A/v.n/15*100,B:v.B/v.n/15*100,C:v.C/v.n/15*100,D:v.D/v.n/15*100,P:v.P/v.n}}).sort(function(a,b){return b.P-a.P});
+  var h = '<div class="card"><h2>Rekap</h2><div class="row"><select id="fk" class="grow"><option value="">Semua kabupaten/kota</option>'+KAB.filter(function(k){return ada[k]}).map(function(k){return '<option'+(S.filterKab===k?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select><button id="bXls" class="sec">Unduh Excel</button></div>' +
+    '<div class="kpi"><div><span class="mut">Madrasah dimonev</span><b>'+fr.length+'</b></div><div><span class="mut">Rata-rata kesiapan</span><b>'+rata+'%</b></div>'+
+    Object.keys(kat).map(function(k){return '<div><span class="mut">'+k+'</span><b>'+kat[k]+'</b></div>'}).join('')+'</div></div>';
+  h += '<div class="card"><h3>Rata-rata per kabupaten/kota (%)</h3><div class="tw"><table><tr><th>Kab/Kota</th><th>Jumlah</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Total</th></tr>'+
+    (kabRows.length?kabRows.map(function(v){return '<tr><td>'+esc(v.kab)+'</td><td>'+v.n+'</td><td>'+v.A.toFixed(0)+'</td><td>'+v.B.toFixed(0)+'</td><td>'+v.C.toFixed(0)+'</td><td>'+v.D.toFixed(0)+'</td><td><b>'+v.P.toFixed(0)+'</b></td></tr>'}).join(''):'<tr><td colspan="7" class="mut">Belum ada data.</td></tr>')+'</table></div></div>';
+  h += '<div class="card"><h3>Data per madrasah</h3><div class="tw"><table><tr><th>Waktu</th><th>Madrasah</th><th>Kab/Kota</th><th>Skor</th><th>Kategori</th><th>Terendah</th><th></th></tr>'+
+    fr.map(function(x){return '<tr><td>'+esc(fmtTgl(x.dibuat))+'</td><td>'+esc(x.nama_madrasah)+' <span class="mut">'+esc(x.jenjang)+'</span></td><td>'+esc(x.kab_kota)+'</td><td>'+x.total+'/60 ('+x.persen+'%)</td><td><span class="pill '+pillCls(x.kategori)+'">'+esc(x.kategori)+'</span></td><td>'+esc(x.aspek_terendah)+'</td><td><button class="sec" data-d="'+esc(x.id)+'">Detail</button></td></tr>'}).join('')+
+    (fr.length?'':'<tr><td colspan="7" class="mut">Belum ada data.</td></tr>')+'</table></div></div>';
+  el.innerHTML = h;
+  $('fk').onchange = function(){S.filterKab=$('fk').value;tampilRekap()};
+  $('bXls').onclick = unduhExcel;
+  el.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){S.detail=b.dataset.d;tampilRekap()}});
+}
+function tampilDetail(el){
+  var x = S.rows.filter(function(r){return r.id===S.detail})[0];
+  if (!x) { S.detail=null; return tampilRekap(); }
+  var h = '<div class="card"><button id="bBack" class="sec">Kembali</button><h2 style="margin-top:12px">'+esc(x.nama_madrasah)+' ('+esc(x.jenjang)+')</h2>'+
+    '<p class="mut">NSM/NPSN '+esc(x.nsm)+' · '+esc(x.kab_kota)+' · Kepala: '+esc(x.kepala)+' · Guru: '+esc(x.jumlah_guru==null?'-':x.jumlah_guru)+'<br>Monev '+esc(x.tgl_monev)+' oleh '+esc(x.tim_monev)+' (akun '+esc(x.pengisi_email)+')</p>'+
+    '<div class="kpi"><div><span class="mut">Total</span><b>'+x.total+'/60</b></div><div><span class="mut">Persentase</span><b>'+x.persen+'%</b></div><div><span class="mut">Kategori</span><b>'+esc(x.kategori)+'</b></div></div>';
+  ASPEK.forEach(function(a){
+    h += '<h3>'+esc(a.nama)+' · skor '+x['skor_'+a.kode.toLowerCase()]+'/15</h3><div class="tw"><table>'+a.butir.map(function(b){var s=x.skor[b[0]];return '<tr><td style="width:44px"><b>'+b[0]+'</b></td><td>'+esc(b[1])+'</td><td style="width:36px"><b>'+esc(s)+'</b></td></tr>'}).join('')+'</table></div>'+
+      (x.catatan&&x.catatan[a.kode]?'<p class="mut">Catatan: '+esc(x.catatan[a.kode])+'</p>':'');
+  });
+  [['praktik_baik','Praktik baik'],['kendala','Kendala utama'],['rek_madrasah','Rekomendasi untuk madrasah'],['rek_kankemenag','Rekomendasi untuk Kankemenag/Kanwil']].forEach(function(p){
+    if (x[p[0]]) h += '<h3>'+p[1]+'</h3><p style="white-space:pre-wrap">'+esc(x[p[0]])+'</p>';
+  });
+  h += '<div class="row" style="margin-top:14px"><button id="bDel" class="dng">Hapus data ini</button></div></div>';
+  el.innerHTML = h;
+  $('bBack').onclick = function(){S.detail=null;tampilRekap()};
+  $('bDel').onclick = async function(){
+    if (!confirm('Hapus data monev '+x.nama_madrasah+'? Tindakan ini tidak bisa dibatalkan.')) return;
+    var r = await sb.from('monev_kbc').delete().eq('id',x.id);
+    if (r.error) { alert('Gagal menghapus: '+r.error.message); return; }
+    S.rows = S.rows.filter(function(q){return q.id!==x.id}); S.detail=null; tampilRekap();
+  };
+}
+function unduhExcel(){
+  if (typeof XLSX === 'undefined') { alert('Pustaka Excel belum termuat. Periksa koneksi internet.'); return; }
+  var rows = S.filterKab ? S.rows.filter(function(x){return x.kab_kota===S.filterKab}) : S.rows;
+  var head = ['Waktu','Nama madrasah','NSM/NPSN','Kab/Kota','Jenjang','Kepala madrasah','Jumlah guru','Tanggal monev','Tim monev'];
+  ASPEK.forEach(function(a){a.butir.forEach(function(b){head.push(b[0])})});
+  head = head.concat(['Skor A','Skor B','Skor C','Skor D','Total','% Total','Kategori','Aspek terendah','Praktik baik','Kendala','Rek. madrasah','Rek. Kankemenag/Kanwil']);
+  var data = [head].concat(rows.map(function(x){
+    var r = [x.dibuat,x.nama_madrasah,x.nsm,x.kab_kota,x.jenjang,x.kepala,x.jumlah_guru,x.tgl_monev,x.tim_monev];
+    ASPEK.forEach(function(a){a.butir.forEach(function(b){r.push(x.skor[b[0]])})});
+    return r.concat([x.skor_a,x.skor_b,x.skor_c,x.skor_d,x.total,x.persen,x.kategori,x.aspek_terendah,x.praktik_baik,x.kendala,x.rek_madrasah,x.rek_kankemenag]);
+  }));
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), 'Data Monev KBC');
+  XLSX.writeFile(wb, 'Rekap_Monev_KBC.xlsx');
+}
+
+/* ---------- Anggota tim ---------- */
+async function renderTim(){
+  var el = $('isi'); el.innerHTML = '<div class="card">Memuat...</div>';
+  var r = await sb.from('monev_tim').select('*').order('dibuat');
+  if (r.error) { el.innerHTML = msg('Gagal memuat: '+r.error.message,'er'); return; }
+  S.timList = r.data;
+  el.innerHTML = '<div class="card"><h2>Anggota Tim Monev</h2><div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th></th></tr>'+
+    r.data.map(function(t){return '<tr><td>'+esc(t.nama)+'</td><td>'+esc(t.email)+'</td><td>'+esc(t.peran)+'</td><td>'+(t.aktif?'Aktif':'Nonaktif')+'</td><td>'+(t.email===user.email?'':'<button class="sec" data-t="'+esc(t.email)+'">'+(t.aktif?'Nonaktifkan':'Aktifkan')+'</button>')+'</td></tr>'}).join('')+'</table></div></div>'+
+    '<div class="card"><h3>Tambah anggota</h3><label for="tn">Nama</label><input id="tn"><label for="te">Email (yang dipakai untuk login)</label><input id="te" type="email"><label for="tp">Peran</label><select id="tp"><option value="tim">Tim (mengisi monev)</option><option value="admin">Admin (melihat seluruh rekap)</option></select><div id="tmsg"></div><div class="row" style="margin-top:12px"><button id="bTambah">Tambah</button></div></div>';
+  $('bTambah').onclick = async function(){
+    var em = $('te').value.trim().toLowerCase(), nm = $('tn').value.trim();
+    if (!em || !nm) { $('tmsg').innerHTML = msg('Nama dan email wajib diisi.','er'); return; }
+    var x = await sb.from('monev_tim').insert({email:em,nama:nm,peran:$('tp').value});
+    if (x.error) $('tmsg').innerHTML = msg('Gagal: '+x.error.message,'er'); else renderTim();
+  };
+  el.querySelectorAll('[data-t]').forEach(function(b){b.onclick=async function(){
+    var t = S.timList.filter(function(q){return q.email===b.dataset.t})[0];
+    var x = await sb.from('monev_tim').update({aktif:!t.aktif}).eq('email',t.email);
+    if (x.error) alert('Gagal: '+x.error.message); else renderTim();
+  }});
+}
+
+/* ---------- Mulai ---------- */
+async function muatTim(){
+  tim = null;
+  if (!user) return;
+  var r = await sb.from('monev_tim').select('*').eq('email',(user.email||'').toLowerCase()).maybeSingle();
+  if (r.data && r.data.aktif) tim = r.data;
+}
+async function mulai(){
+  $('btnOut').onclick = async function(){ await sb.auth.signOut(); };
+  if (!window.supabase) return render();
+  sb = window.supabase.createClient(CFG.url, CFG.key);
+  var s = await sb.auth.getSession();
+  user = s.data && s.data.session ? s.data.session.user : null;
+  await muatTim(); render();
+  sb.auth.onAuthStateChange(async function(ev, session){
+    var u = session ? session.user : null;
+    if ((u && user && u.id === user.id) || (!u && !user)) return;
+    user = u; S.f = null; S.hasil = null; S.tab = 'isi'; S.step = 0;
+    await muatTim(); render();
+  });
+}
+mulai();
+</script>
+</body>
+</html>
